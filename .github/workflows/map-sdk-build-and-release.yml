@@ -4,22 +4,20 @@ name: Map SDK Build and Release
 #
 # How to release:
 #   1. Actions -> "Map SDK Build and Release" -> Run workflow
-#   2. Pick the bump: patch / minor / major (or 'republish' to re-upload the
-#      current version, e.g. after a failed deployment).
+#   2. Pick the bump: patch / minor / major
 #   3. This builds, signs, uploads AND publishes the version to Maven Central.
 #      If Central rejects it, this workflow run fails (check the logs).
 on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Version bump, or 'republish' to re-upload the current version"
+        description: "Version bump (compared to the last release)"
         required: true
         type: choice
         options:
           - patch
           - minor
           - major
-          - republish
 
 permissions:
   contents: write
@@ -56,7 +54,6 @@ jobs:
             major)     NEW="$((MAJOR + 1)).0.0" ;;
             minor)     NEW="${MAJOR}.$((MINOR + 1)).0" ;;
             patch)     NEW="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
-            republish) NEW="${CURRENT}" ;;   # re-upload current version (no bump)
           esac
           echo "version=${NEW}" >> "$GITHUB_OUTPUT"
           echo "Releasing ${CURRENT} -> ${NEW} (${{ inputs.bump }})"
@@ -88,11 +85,9 @@ jobs:
           path: out/jreleaser/
           retention-days: 3
 
-      # The upload already happened above. Only on a real release (not a
-      # republish) and only if the upload succeeded: tag it and commit the new
-      # version to main (base for next). Skipped for republish (same version).
+      # Runs only if the upload above succeeded: tag the release and commit the
+      # new version to main so the next release bumps from it.
       - name: Tag and commit the released version
-        if: ${{ success() && inputs.bump != 'republish' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
