@@ -36,7 +36,7 @@ deploy:
         url: https://central.sonatype.com/api/v1/publisher
         applyMavenCentralRules: true
         verifyPom: false   # off: PomChecker doesn't support Android 'aar'
-        stage: UPLOAD      
+        stage: FULL        # upload + publish; the CI run fails if Central rejects it
         # UPLOAD: upload + validate only; publish manually
         # FULL: auto-publish
         stagingRepositories:

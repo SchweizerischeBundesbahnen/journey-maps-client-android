@@ -5,9 +5,8 @@ name: Map SDK Build and Release
 # How to release:
 #   1. Actions -> "Map SDK Build and Release" -> Run workflow
 #   2. Pick the bump: patch / minor / major
-#   3. This builds, signs, and uploads the new version to the Central Portal.
-#      It stays PENDING there (not public yet).
-#   4. Go to central.sonatype.com -> Deployments -> click Publish to make it public.
+#   3. This builds, signs, uploads AND publishes the version to Maven Central.
+#      If Central rejects it, this workflow run fails (check the logs).
 on:
   workflow_dispatch:
     inputs:
@@ -52,9 +51,9 @@ jobs:
           CURRENT=$(grep '^PUBLISH_VERSION=' gradle.properties | cut -d'=' -f2)
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
           case "${{ inputs.bump }}" in
-            major) NEW="$((MAJOR + 1)).0.0" ;;
-            minor) NEW="${MAJOR}.$((MINOR + 1)).0" ;;
-            patch) NEW="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+            major)     NEW="$((MAJOR + 1)).0.0" ;;
+            minor)     NEW="${MAJOR}.$((MINOR + 1)).0" ;;
+            patch)     NEW="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
           esac
           echo "version=${NEW}" >> "$GITHUB_OUTPUT"
           echo "Releasing ${CURRENT} -> ${NEW} (${{ inputs.bump }})"
@@ -86,8 +85,8 @@ jobs:
           path: out/jreleaser/
           retention-days: 3
 
-      # The upload already happened above. Only if it succeeded, record the
-      # release: tag it and commit the new version to main (base for next).
+      # Runs only if the upload above succeeded: tag the release and commit the
+      # new version to main so the next release bumps from it.
       - name: Tag and commit the released version
         run: |
           git config user.name "github-actions[bot]"
