@@ -6,9 +6,8 @@ name: Map SDK Build and Release
 #   1. Actions -> "Map SDK Build and Release" -> Run workflow
 #   2. Pick the bump: patch / minor / major (or 'republish' to re-upload the
 #      current version, e.g. after a failed deployment).
-#   3. This builds, signs, and uploads the version to the Central Portal.
-#      It stays PENDING there (not public yet).
-#   4. Go to central.sonatype.com -> Deployments -> click Publish to make it public.
+#   3. This builds, signs, uploads AND publishes the version to Maven Central.
+#      If Central rejects it, this workflow run fails (check the logs).
 on:
   workflow_dispatch:
     inputs:
